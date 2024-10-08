@@ -57,3 +57,72 @@ grid_margin: 100
 - surplus_margin (Optional, default: 100): Means the amount of power in watts should the system aim for. A positive value means that OSM will try to feed that amount of power to the grid and a negative value means that it will try to consume that amount of power from the grid. For example, the default value is 100 watts so the system will try to consume 100 watts less than the generated power so 100 watts can be fed into the grid.
 - grid_margin (Optional, default: 100): Means the amount of grid power in watts is tolerated in case of a power peak. In some cases, a small amount of power is demanded for a short time, instead of overreacting to that power peak you can configure how many watts are tolerated. For example, with the default values, you normally have around 100 watts of surplus and in a value reading you are starting to get power from the grid, the system will not start to manage the power (turning off or regulating devices) until the power from the grid is higher than 100 watts.
 
+### Surplus configuration
+
+Surplus data will use a consumption integration. To configuration will look like this:
+
+```
+surplus:
+    http_get:
+      path: http://localhost:8000/surplus_production
+```
+
+The type of integration should be declared and then the specific requirements of the integration should be populated. This type of entries are called entities.
+
+### Devices configuration
+
+The system expects a list of devices after the keyword _devices_ that it should manage. Example:
+
+```
+  - name: "device1"
+    type: switch
+    expected_consumption: 1600
+    consumption_integration: 
+      name: http_get
+      path: http://localhost:8001/device1/consumption
+    control_integration:
+      turn_on: 
+        name: http_post
+        path: http://localhost:8001/device1/switch
+        method: POST
+        headers:
+          Content-Type: application/json
+        body:
+          state: "on"
+      turn_off:
+        name: http_post
+        path: http://localhost:8001/device1/switch
+        method: POST
+        headers:
+          Content-Type: application/json
+        body:
+          state: "off"
+
+  - name: "device2"
+  ...
+```
+
+Each device has a `name`, a `type` ("regulated" if consumption can be managed or "switch" if only switching control is allowed), a `expected_consumption` (which also means "minimum consumption" for regulated devices) and `max_consumption` (only for regulated devices).
+
+Each device should have an entry named `consumption_integration` and the entries needed for the control under `control_integration` (`turn_off`, `tun_on` and ´regulate´ only for regulated devices).
+
+Each entry has a entity with the configuration needed for each integration.
+
+### Entities
+
+As with integrations exists two types of entities, consumption entities and integration entities. The possible options for each integration entity are:
+
+Consumption entities:
+- http_get integration:
+    - path: The entire URL that the http client will query the data.
+- mqtt_sub integration:
+    - topic: The topic that the MQTT client will subscribe.
+
+Control entities:
+- http_post:
+    - path: The entire URL where the data is sent.
+    - method: Http method to use (POST or PUT)
+    - headers: Headers required by the query such Content-Type.
+    - body: Data sent in the query body. For regulate entries the power can be inserted in the body with the $power keyword.
+
+Devices should also has the key `name` with the integration name in each entity. See example config.yaml.
