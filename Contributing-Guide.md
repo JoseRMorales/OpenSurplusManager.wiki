@@ -141,6 +141,35 @@ class HTTPPost(ControlIntegration):
             self.core.add_control_integration(device_name, self)
 ```
 
+The entities has the individual information for each device action. These entities has to be created an inherits from "ControlEntity".
+
+```python
+
+@dataclass
+class ControlEntity(ABC):
+    """
+    Model for a control entity. Control integrations entities
+    should inherit from this class.
+    """
+
+    name: str
+```
+
+An example of integration control entity looks like this:
+
+```python
+@dataclass
+class HTTPPostEntity(ControlEntity):
+    """Model for a HTTP Post control entity, inherits from ControlEntity."""
+
+    name: str
+    path: str
+    method: str
+    body: dict
+    headers: dict
+
+```
+
 - When all the entities are created the device must to be added to the "core" so it can call to the control methods (`turn_on`, `turn_off`, `regulate`)
 
 - The control methods perform the communication with the device, example:
@@ -176,3 +205,8 @@ class HTTPPost(ControlIntegration):
 ``` 
 
 - Additionally if the integration also needs to perform periodical tasks and needs to be always running a `run` method can be implemented and called in `setup` using "asyncio" (not common for control integrations but in consumption integrations).
+
+
+## Developing a consumption integration
+
+Consumption 
