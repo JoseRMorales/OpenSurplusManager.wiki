@@ -10,7 +10,7 @@ You can contribute to the code creating a [Pull Request](https://github.com/Jose
 
 One of the main objectives of this project is to create an easy environment for the developers for creating their own integrations. As explained in https://github.com/JoseRMorales/OpenSurplusManager/wiki/How-to-use there are two types of integrations, consumption integrations and control integrations.
 
-## Developing a control integration
+## Building a control integration
 
 Control integrations are the ones needed to manage your devices. To create a new integration place the module inside the "integrations" folder. The integrations has to inherit the following abstract class:
 
@@ -207,7 +207,7 @@ class HTTPPostEntity(ControlEntity):
 - Additionally if the integration also needs to perform periodical tasks and needs to be always running a `run` method can be implemented and called in `setup` using "asyncio" (not common for control integrations but in consumption integrations).
 
 
-## Developing a consumption integration
+## Building a consumption integration
 
 Consumption integrations are the ones that read the power values from devices or surplus. To create a new integration place the module inside the "integrations" folder. The integrations has to inherit the following abstract class:
 
