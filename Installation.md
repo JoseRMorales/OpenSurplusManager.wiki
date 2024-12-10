@@ -11,7 +11,7 @@ And running:
 
 Follow the installation in the [Add-on repository](https://github.com/JoseRMorales/OSM-HA-Addon)
 
-## From code
+## Source
 > Not recommended, only for development or testing
 
 Clone the repository or download the source code and install the required dependencies with `pip install -r requirements.txt`.
